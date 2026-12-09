@@ -1,0 +1,95 @@
+{
+"proyecto": "CORONACLOSETCR1200",
+"mueble": "CORONA CLOSET CR-1200",
+"visor": "https://alanalcantara847-johill.github.io/muebles-/corona-closet-1200/",
+"filas": [
+[
+"CORONACLOSETCR1200",
+"LAT0101A",
+"Lateral izquierdo",
+"8-1",
+"598 x 579.8",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/corona-closet-1200/"
+],
+[
+"CORONACLOSETCR1200",
+"LAT0102A",
+"Lateral derecho",
+"8-2",
+"598 x 579.8",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/corona-closet-1200/"
+],
+[
+"CORONACLOSETCR1200",
+"TEC0103A",
+"Techo",
+"8-3",
+"1161.6 x 579.8",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/corona-closet-1200/"
+],
+[
+"CORONACLOSETCR1200",
+"PIS0104A",
+"Piso",
+"8-4",
+"1161.6 x 579.8",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/corona-closet-1200/"
+],
+[
+"CORONACLOSETCR1200",
+"FON0105A",
+"Fondo",
+"8-5",
+"1161.6 x 561.6",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/corona-closet-1200/"
+],
+[
+"CORONACLOSETCR1200",
+"DIV0106A",
+"Divisor central",
+"8-6",
+"561.6 x 561.6",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/corona-closet-1200/"
+],
+[
+"CORONACLOSETCR1200",
+"PUE0107A",
+"Puerta izquierda",
+"8-7",
+"595 x 595",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/corona-closet-1200/"
+],
+[
+"CORONACLOSETCR1200",
+"PUE0108A",
+"Puerta derecha",
+"8-8",
+"595 x 595",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/corona-closet-1200/"
+]
+]
+}
