@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mueble para garrafones · Armado 3D y piezas</title>
+<style>
+:root{--bg:#f6f3ee;--ink:#22201c;--mut:#6d665c;--acc:#015089;--card:#fff;--line:#e3ddd3}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+#app{display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:650}
+header .sub{font-size:12px;color:var(--mut)}
+nav{margin-left:auto;display:flex;gap:4px}
+nav button,.btn{border:1px solid var(--line);background:var(--card);padding:7px 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+main{flex:1;display:flex;min-height:0}
+#side{width:370px;max-width:100%;overflow:auto;padding:14px;border-right:1px solid var(--line);background:var(--card)}
+#stage{flex:1;position:relative;min-height:300px}
+#stage canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#prog{flex:1;min-width:120px;height:6px;background:#0001;border-radius:4px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+#modes{position:absolute;top:12px;right:12px;display:flex;gap:4px}
+.kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:700}
+h2{font-size:19px;margin:4px 0 8px}
+p{line-height:1.45;font-size:14px;margin:6px 0}
+.tag{display:inline-block;background:#f1ebe2;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600;margin:2px 3px 2px 0;cursor:pointer}
+.tag.hw{background:#e6eef5}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+td{padding:5px 2px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--mut);width:38%}
+.list .it{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin:5px 0;cursor:pointer;font-size:13px}
+.list .it:hover,.list .it.on{border-color:var(--acc);background:#f0f6fb}
+.list .it b{font-size:13px}
+.grp{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 0 2px;font-weight:700}
+#labels{display:none;flex:1;overflow:auto;padding:16px;background:#fff}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.lab{border:1px dashed #bbb;border-radius:6px;padding:10px;display:flex;gap:10px;align-items:center}
+.lab svg{width:96px;height:96px;flex:none}
+.lab .c{font-weight:800;font-size:15px}
+.lab .n{font-size:12px}
+.lab .m{font-size:11px;color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.row input{flex:1;min-width:240px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px}
+#msg{font-size:12px;color:var(--mut)}
+.chk{border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.45}
+.chk.ok{background:#d6f0dc;color:#1e7e34;border:1px solid #9fd7ad}
+.chk.no{background:#fbe1de;color:#a93226;border:1px solid #f0aaa2}
+.chk.w{background:#fff4e5;color:#7a4b00;border:1px solid #f5c98b}
+@media (max-width:760px){
+  main{flex-direction:column-reverse}
+  #side{width:100%;max-height:46%;border-right:0;border-top:1px solid var(--line)}
+  nav{margin-left:0;width:100%}
+  nav button{flex:1}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div><h1>Mueble para garrafones · 991 × 940 × 450</h1><div class="sub">Melamina Ámbar 18.15 con minifix · 14 piezas · 3 huecos de garrafón 20 L + 2 compartimentos · 5 puertas · Johill</div></div>
+  <nav>
+    <button data-tab="armado" class="on">Armado</button>
+    <button data-tab="piezas">Piezas</button>
+    <button data-tab="etiquetas">Etiquetas QR</button>
+  </nav>
+</header>
+<main id="main">
+  <aside id="side"></aside>
+  <section id="stage">
+    <div id="modes"><button class="btn" id="mSala">Sala</button><button class="btn" id="mDib">Dibujo</button></div>
+    <div id="hud">
+      <button class="btn" id="bPrev">◀ Anterior</button>
+      <button class="btn pri" id="bPlay">▶ Reproducir</button>
+      <button class="btn" id="bNext">Siguiente ▶</button>
+      <div id="prog"><i></i></div>
+    </div>
+  </section>
+  <section id="labels">
+    <div class="row">
+      <input id="baseUrl" placeholder="Dirección pública de esta página">
+      <button class="btn" id="bApply">Actualizar QR</button>
+    </div>
+    <div id="msg"></div>
+    <div class="sheet" id="sheet"></div>
+  </section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+// ---------- Datos (Mueble para garrafones) ----------
+const PUBLIC_URL = "https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/";
+const P = [{"code": "LAT0101A", "id": 101, "name": "Costado izquierdo", "desc": "Costado izquierdo", "med": "940 × 426 × 18.15", "size": [18.15, 940, 426], "pos": [-486.43, 470, -213], "from": [-400, 0, 0], "step": 5, "vert": true, "corte": "938 × 424", "mat": "Melamina Ámbar 18.15 mm", "cantos": "4 cantos PVC: 940+940 426+426", "barr": "6 pernos minifix Ø5 · 6 taquetes Ø8 × 12 · 8 barrenos Ø5 (placas o perilla)", "maq": "Ámbar 18 · Tablero 2 · 1.A", "une": ["ENT0105A", "PIS0103A", "TEC0104A"], "col": "amb"}, {"code": "LAT0102A", "id": 102, "name": "Costado derecho", "desc": "Costado derecho", "med": "940 × 426 × 18.15", "size": [18.15, 940, 426], "pos": [486.42, 470, -213], "from": [400, 0, 0], "step": 5, "vert": true, "corte": "938 × 424", "mat": "Melamina Ámbar 18.15 mm", "cantos": "4 cantos PVC: 940+940 426+426", "barr": "6 pernos minifix Ø5 · 6 taquetes Ø8 × 12 · 8 barrenos Ø5 (placas o perilla)", "maq": "Ámbar 18 · Tablero 2 · 1.B", "une": ["ENT0105A", "PIS0103A", "TEC0104A"], "col": "amb"}, {"code": "PIS0103A", "id": 103, "name": "Piso", "desc": "Piso", "med": "954.7 × 426 × 18.15", "size": [954.7, 18.15, 426], "pos": [0, 9.07, -213], "from": [0, -400, 0], "step": 3, "vert": false, "corte": "952.7 × 424", "mat": "Melamina Ámbar 18.15 mm", "cantos": "4 cantos PVC: 954.7+954.7 426+426", "barr": "4 tambores minifix Ø15 · 4 pernos minifix Ø5 · 8 barrenos de canto Ø8 · 4 taquetes Ø8 × 12", "maq": "Ámbar 18 · Tablero 1 · 1.C", "une": ["DIV0106A", "DIV0107A", "LAT0101A", "LAT0102A"], "col": "amb"}, {"code": "TEC0104A", "id": 104, "name": "Techo", "desc": "Techo", "med": "954.7 × 426 × 18.15", "size": [954.7, 18.15, 426], "pos": [0, 930.92, -213], "from": [0, 400, 0], "step": 4, "vert": false, "corte": "952.7 × 424", "mat": "Melamina Ámbar 18.15 mm", "cantos": "4 cantos PVC: 954.7+954.7 426+426", "barr": "4 tambores minifix Ø15 · 2 pernos minifix Ø5 · 8 barrenos de canto Ø8 · 2 taquetes Ø8 × 12", "maq": "Ámbar 18 · Tablero 1 · 2.A", "une": ["DIV0108A", "LAT0101A", "LAT0102A"], "col": "amb"}, {"code": "ENT0105A", "id": 105, "name": "Entrepaño fijo", "desc": "Entrepaño fijo", "med": "954.7 × 426 × 18.15", "size": [954.7, 18.15, 426], "pos": [0, 527.22, -213], "from": [0, 400, 0], "step": 3, "vert": false, "corte": "952.7 × 424", "mat": "Melamina Ámbar 18.15 mm", "cantos": "4 cantos PVC: 954.7+954.7 426+426", "barr": "4 tambores minifix Ø15 · 6 pernos minifix Ø5 · 8 barrenos de canto Ø8 · 6 taquetes Ø8 × 12", "maq": "Ámbar 18 · Tablero 1 · 2.B", "une": ["DIV0106A", "DIV0107A", "DIV0108A", "LAT0101A", "LAT0102A"], "col": "amb"}, {"code": "DIV0106A", "id": 106, "name": "División inferior izquierda", "desc": "División inferior izquierda", "med": "500 × 426 × 18.15", "size": [18.15, 500, 426], "pos": [-162.14, 268.15, -213], "from": [-250.5, -311.85, 0], "step": 3, "vert": true, "corte": "498 × 424", "mat": "Melamina Ámbar 18.15 mm", "cantos": "4 cantos PVC: 500+500 426+426", "barr": "4 tambores minifix Ø15 · 8 barrenos de canto Ø8 · 4 barrenos Ø5 (placas o perilla)", "maq": "Ámbar 18 · Tablero 1 · 1.D", "une": ["ENT0105A", "PIS0103A"], "col": "amb"}, {"code": "DIV0107A", "id": 107, "name": "División inferior derecha", "desc": "División inferior derecha", "med": "500 × 426 × 18.15", "size": [18.15, 500, 426], "pos": [162.14, 268.15, -213], "from": [250.5, -311.85, 0], "step": 3, "vert": true, "corte": "498 × 424", "mat": "Melamina Ámbar 18.15 mm", "cantos": "4 cantos PVC: 500+500 426+426", "barr": "4 tambores minifix Ø15 · 8 barrenos de canto Ø8", "maq": "Ámbar 18 · Tablero 1 · 2.C", "une": ["ENT0105A", "PIS0103A"], "col": "amb"}, {"code": "DIV0108A", "id": 108, "name": "División superior", "desc": "División superior", "med": "385.55 × 426 × 18.15", "size": [18.15, 385.55, 426], "pos": [0, 729.08, -213], "from": [0, 400, 0], "step": 4, "vert": true, "corte": "383.55 × 424", "mat": "Melamina Ámbar 18.15 mm", "cantos": "4 cantos PVC: 385.55+385.55 426+426", "barr": "4 tambores minifix Ø15 · 8 barrenos de canto Ø8", "maq": "Ámbar 18 · Tablero 2 · 1.C", "une": ["ENT0105A", "TEC0104A"], "col": "amb"}, {"code": "PUE0109A", "id": 109, "name": "Puerta inferior 1", "desc": "Puerta inferior 1", "med": "525 × 327 × 18.15", "size": [327, 525, 18.15], "pos": [-330, 264.5, 9.07], "from": [0, 0, 500], "step": 7, "vert": true, "corte": "523 × 325", "mat": "Melamina Ámbar 18.15 mm", "cantos": "4 cantos PVC: 525+525 327+327", "barr": "2 cazoletas Ø35 · 1 barrenos Ø5 (placas o perilla)", "maq": "Ámbar 18 · Tablero 2 · 2.A", "une": [], "col": "amb"}, {"code": "PUE0110A", "id": 110, "name": "Puerta inferior 2", "desc": "Puerta inferior 2", "med": "525 × 327 × 18.15", "size": [327, 525, 18.15], "pos": [0, 264.5, 9.07], "from": [0, 0, 500], "step": 7, "vert": true, "corte": "523 × 325", "mat": "Melamina Ámbar 18.15 mm", "cantos": "4 cantos PVC: 525+525 327+327", "barr": "2 cazoletas Ø35 · 1 barrenos Ø5 (placas o perilla)", "maq": "Ámbar 18 · Tablero 2 · 2.B", "une": [], "col": "amb"}, {"code": "PUE0111A", "id": 111, "name": "Puerta inferior 3", "desc": "Puerta inferior 3", "med": "525 × 327 × 18.15", "size": [327, 525, 18.15], "pos": [330, 264.5, 9.07], "from": [0, 0, 500], "step": 7, "vert": true, "corte": "523 × 325", "mat": "Melamina Ámbar 18.15 mm", "cantos": "4 cantos PVC: 525+525 327+327", "barr": "2 cazoletas Ø35 · 1 barrenos Ø5 (placas o perilla)", "maq": "Ámbar 18 · Tablero 2 · 2.C", "une": [], "col": "amb"}, {"code": "PUE0112A", "id": 112, "name": "Puerta superior 4", "desc": "Puerta superior 4", "med": "408 × 492 × 18.15", "size": [492, 408, 18.15], "pos": [-247.5, 734, 9.07], "from": [0, 0, 500], "step": 7, "vert": true, "corte": "406 × 490", "mat": "Melamina Ámbar 18.15 mm", "cantos": "4 cantos PVC: 408+408 492+492", "barr": "2 cazoletas Ø35 · 1 barrenos Ø5 (placas o perilla)", "maq": "Ámbar 18 · Tablero 1 · 1.A", "une": [], "col": "amb"}, {"code": "PUE0113A", "id": 113, "name": "Puerta superior 5", "desc": "Puerta superior 5", "med": "408 × 492 × 18.15", "size": [492, 408, 18.15], "pos": [247.5, 734, 9.07], "from": [0, 0, 500], "step": 7, "vert": true, "corte": "406 × 490", "mat": "Melamina Ámbar 18.15 mm", "cantos": "4 cantos PVC: 408+408 492+492", "barr": "2 cazoletas Ø35 · 1 barrenos Ø5 (placas o perilla)", "maq": "Ámbar 18 · Tablero 1 · 1.B", "une": [], "col": "amb"}, {"code": "FON0114A", "id": 114, "name": "Fondo", "desc": "Fondo", "med": "991 × 940 × 5.5", "size": [991, 940, 5.5], "pos": [0, 470, -428.75], "from": [0, 0, -500], "step": 6, "vert": true, "corte": "991 × 940", "mat": "Melamina Ámbar 5.5 mm", "cantos": "Sin cubrecanto", "barr": "Sin barrenos", "maq": "Ámbar 5.5 · Tablero 1 · 1.A", "une": [], "col": "amb"}];
+// Minifix: [x,y,z,eje,paso,entra,recibe]
+const D = [[-477.35, 9.57, -70, "x", 3, "PIS0103A", "LAT0101A"], [-477.35, 9.57, -356, "x", 3, "PIS0103A", "LAT0101A"], [477.35, 9.57, -70, "x", 3, "PIS0103A", "LAT0102A"], [477.35, 9.57, -356, "x", 3, "PIS0103A", "LAT0102A"], [-477.35, 931.43, -70, "x", 4, "TEC0104A", "LAT0101A"], [-477.35, 931.43, -356, "x", 4, "TEC0104A", "LAT0101A"], [477.35, 931.43, -70, "x", 4, "TEC0104A", "LAT0102A"], [477.35, 931.43, -356, "x", 4, "TEC0104A", "LAT0102A"], [-477.35, 527.73, -70, "x", 3, "ENT0105A", "LAT0101A"], [-477.35, 527.73, -356, "x", 3, "ENT0105A", "LAT0101A"], [477.35, 527.73, -70, "x", 3, "ENT0105A", "LAT0102A"], [477.35, 527.73, -356, "x", 3, "ENT0105A", "LAT0102A"], [-161.64, 18.15, -70, "y", 3, "DIV0106A", "PIS0103A"], [-161.64, 18.15, -356, "y", 3, "DIV0106A", "PIS0103A"], [-161.64, 518.15, -70, "y", 3, "DIV0106A", "ENT0105A"], [-161.64, 518.15, -356, "y", 3, "DIV0106A", "ENT0105A"], [162.64, 18.15, -70, "y", 3, "DIV0107A", "PIS0103A"], [162.64, 18.15, -356, "y", 3, "DIV0107A", "PIS0103A"], [162.64, 518.15, -70, "y", 3, "DIV0107A", "ENT0105A"], [162.64, 518.15, -356, "y", 3, "DIV0107A", "ENT0105A"], [0.5, 921.85, -70, "y", 4, "DIV0108A", "TEC0104A"], [0.5, 921.85, -356, "y", 4, "DIV0108A", "TEC0104A"], [0.5, 536.3, -70, "y", 4, "DIV0108A", "ENT0105A"], [0.5, 536.3, -356, "y", 4, "DIV0108A", "ENT0105A"]];
+const STEPS = [{"t": "Revisa tus piezas", "x": "Confirma que tienes las 13 piezas Ámbar 18 y el fondo de 5.5; 24 minifix completos (tambor, perno y tapa), 24 taquetes 8 × 30, 10 bisagras de cazoleta 35 cierre suave (8 rectas y 2 de codo 9.5 para la puerta 2), 5 perillas, 4 niveladores, tornillos para el fondo, pegamento y desarmador.", "hl": []}, {"t": "Pernos y taquetes", "x": "Atornilla un perno de minifix en cada barreno Ø5 de 10 de los costados, piso, entrepaño y techo, y mete los taquetes con pegamento en los barrenos de canto. Los tambores entran después, con la flecha hacia el perno.", "hl": []}, {"t": "Piso, divisiones y entrepaño", "x": "Con el mueble acostado, monta las 2 divisiones inferiores sobre el piso y el entrepaño encima. Mete el tambor y gíralo media vuelta hasta que apriete. Los tambores del piso y del entrepaño van por abajo.", "hl": ["PIS0103A", "ENT0105A", "DIV0106A", "DIV0107A"]}, {"t": "División superior y techo", "x": "Monta la división superior al centro del entrepaño y el techo encima, con sus tambores por abajo. Aprieta los tambores.", "hl": ["TEC0104A", "DIV0108A"]}, {"t": "Costados", "x": "Coloca los dos costados con los pernos hacia dentro, entrando en los barrenos de canto de piso, entrepaño y techo, y aprieta todos los tambores. Escuadra: las diagonales no deben diferir más de 2 mm.", "hl": ["LAT0101A", "LAT0102A"]}, {"t": "Fondo", "x": "Con el mueble escuadrado, atornilla el fondo de 5.5 por detrás, a ras de los cantos, con tornillo cada 15 cm en costados, piso, entrepaño, techo y divisiones.", "hl": ["FON0114A"]}, {"t": "Puertas", "x": "Atornilla las placas en los barrenos Ø5 de costados y división, mete las bisagras en las cazoletas (codo 9.5 en la puerta 2), cuelga las 5 puertas y pon las perillas. Ajusta: 2 mm en las orillas y 3 mm entre puertas.", "hl": ["PUE0109A", "PUE0110A", "PUE0111A", "PUE0112A", "PUE0113A"]}, {"t": "Niveladores e instalación", "x": "Atornilla los 4 niveladores bajo el piso, cerca de las esquinas, nivela el mueble y pon las tapas embellecedoras de minifix.", "hl": []}];
+const NCLAV = 24, NBIS = 10;
+const PROY = "MUEBLEGARRAFONES";
+const EXEC_ANY = "https://script.google.com/macros/s/AKfycbwU8S0xRvafqPcW1UURPLtQM8dNLcuXqVSSnIQNq3xFNgz0Nz2H4H2lmZyHz-HAEIJ1/exec";
+const EXEC_JOHILL = "https://script.google.com/a/macros/johill.com.mx/s/AKfycbwU8S0xRvafqPcW1UURPLtQM8dNLcuXqVSSnIQNq3xFNgz0Nz2H4H2lmZyHz-HAEIJ1/exec";
+const CHK = {};
+const GRP = {1:"Mueble para garrafones"};
+
+// ---------- Escena ----------
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(36,1,1,20000);
+cam.position.set(900,1100,1900);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);
+ctl.target.set(0,470,-200);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=500;ctl.maxDistance=9000;
+scene.add(new THREE.HemisphereLight(0xfff6ea,0x8a7a66,0.78));
+const sun=new THREE.DirectionalLight(0xffffff,0.72);sun.position.set(1400,2600,1900);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-2200,right:2200,top:2200,bottom:-2200,near:10,far:9000});scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),new THREE.MeshStandardMaterial({color:0xe9e2d6,roughness:1}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+
+// roble procedural (veta)
+function woodTex(vertical,base){
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle=base||'#c9a77c';g.fillRect(0,0,256,256);
+  for(let i=0;i<70;i++){
+    const y=Math.random()*256, a=.05+Math.random()*.12;
+    g.strokeStyle=`rgba(${110+Math.random()*30|0},${75+Math.random()*20|0},${40+Math.random()*15|0},${a})`;
+    g.lineWidth=.6+Math.random()*2.2;g.beginPath();g.moveTo(0,y);
+    for(let x=0;x<=256;x+=32)g.lineTo(x,y+Math.sin(x/40+i)*2.2);g.stroke();
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  if(vertical){t.center.set(.5,.5);t.rotation=Math.PI/2;}
+  return t;
+}
+const TX={amb:[woodTex(false,'#c99560'),woodTex(true,'#c99560')]};
+const texOf=p=>TX[p.col][p.vert?1:0];
+const meshes={};
+P.forEach(p=>{
+  p.grp=+String(p.id)[0];
+  const geo=new THREE.BoxGeometry(...p.size);
+  const mat=new THREE.MeshStandardMaterial({map:texOf(p),roughness:.65,transparent:true});
+  const m=new THREE.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;
+  const ed=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x3b2f22,transparent:true,opacity:.5}));
+  m.add(ed);m.userData={p,ed};
+  const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
+  g.fillStyle='rgba(34,32,28,.88)';g.beginPath();g.roundRect?g.roundRect(0,0,256,64,14):g.rect(0,0,256,64);g.fill();
+  g.fillStyle='#fff';g.font='bold 30px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(p.code,128,33);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));
+  sp.scale.set(240,60,1);sp.position.set(0,p.size[1]/2+40,0);sp.renderOrder=10;sp.visible=false;m.add(sp);m.userData.sp=sp;
+  scene.add(m);meshes[p.code]=m;
+});
+const dowels=D.map(d=>{
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(4,4,30,12),new THREE.MeshStandardMaterial({color:0xe8cfa0,roughness:.8,transparent:true}));
+  if(d[3]==='x')m.rotation.z=Math.PI/2;else if(d[3]==='z')m.rotation.x=Math.PI/2;
+  m.position.set(d[0],d[1],d[2]);m.userData={step:d[4],a:d[5],b:d[6]};scene.add(m);return m;
+});
+
+// ---------- Estado ----------
+let tab='armado',step=0,sel=null,playing=null,drawMode=false;
+const anim=[];
+function lerp(a,b,t){return a+(b-a)*t}
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+
+function layout(animate){
+  anim.length=0;
+  P.forEach(p=>{
+    const m=meshes[p.code];let target,vis=true,op=1;
+    if(tab==='piezas'){target=p.pos;op=sel&&sel!==p.code?0.12:1;}
+    else if(step===0){target=[p.pos[0]+p.from[0]*0.9,p.pos[1]+p.from[1]*0.6,p.pos[2]+p.from[2]*0.9];}
+    else{vis=p.step<=step;target=p.pos;}
+    m.visible=vis;
+    const hl=(tab==='armado'&&STEPS[step].hl.includes(p.code))||(tab==='piezas'&&sel===p.code);
+    m.material.opacity=op;m.material.depthWrite=op===1;m.userData.ed.material.opacity=op===1?.5:.12;
+    m.material.emissive=new THREE.Color(hl?0x015089:0x000000);m.material.emissiveIntensity=hl?.3:0;
+    m.userData.sp.visible=(tab==='piezas'&&sel===p.code);
+    if(drawMode){m.material.map=null;m.material.color.set(hl?0xcfe3f2:0xffffff);}
+    else{m.material.map=texOf(p);m.material.color.set(0xffffff);}
+    m.material.needsUpdate=true;
+    if(animate&&tab==='armado'&&p.step===step&&step>0){
+      const s=[p.pos[0]+p.from[0],p.pos[1]+p.from[1],p.pos[2]+p.from[2]];m.position.set(...s);anim.push({m,s,t:target,t0:performance.now()});
+    }else m.position.set(...target);
+  });
+  dowels.forEach(d=>{
+    if(tab==='piezas'){d.visible=!sel||d.userData.a===sel||d.userData.b===sel;}
+    else d.visible=step>0&&d.userData.step<=step;
+    d.material.color.set(drawMode?0x999999:0xe8cfa0);
+  });
+  scene.background=new THREE.Color(drawMode?0xffffff:0xf2ece3);floor.visible=!drawMode;
+  document.querySelector('#prog i').style.width=(step/(STEPS.length-1)*100)+'%';
+}
+
+function lista(){
+  let h='',g=0;
+  P.forEach(x=>{if(x.grp!==g){g=x.grp;h+=`<div class="grp">${GRP[g]}</div>`;}
+    h+=`<div class="it ${x.code===sel?'on':''}" data-code="${x.code}"><span><b>${x.code}</b> · ${x.name}</span><span>${x.med}</span></div>`;});
+  return `<div class="list">${h}</div>`;
+}
+function renderSide(){
+  const s=document.getElementById('side');
+  if(tab==='armado'){
+    const st=STEPS[step];const nd=D.filter(d=>d[4]===step).length;
+    s.innerHTML=`<div class="kicker">Paso ${step} de ${STEPS.length-1}</div><h2>${st.t}</h2><p>${st.x}</p>
+      ${st.hl.map(c=>`<span class="tag" data-code="${c}">${c}</span>`).join('')}
+      ${nd?`<span class="tag hw">Clavacotes 8×30 · ${nd}</span>`:''}
+      ${step===0?lista()+`<div class="list"><div class="it"><span><b>Clavacote de madera</b> 8 × 30</span><span>× ${NCLAV}</span></div><div class="it"><span><b>Bisagra recta</b> cazoleta 35</span><span>× ${NBIS}</span></div></div>`:''}`;
+  }else if(tab==='piezas'){
+    const p=P.find(x=>x.code===sel);
+    const ck=p&&CHK[p.code];
+    const ban=!ck?'':ck.st==='espera'?`<div class="chk w">Marcando pieza en la hoja de control…</div>`
+      :ck.st==='ok'?`<div class="chk ok"><b>✔ ${ck.r.detalle}</b><br>${ck.r.avance}</div>`
+      :ck.st==='no'?`<div class="chk no"><b>✘ ${ck.r.titulo}</b><br>${ck.r.detalle}</div>`
+      :`<div class="chk w">No se pudo marcar desde aquí.<br><a class="btn pri" style="display:inline-block;margin-top:8px;text-decoration:none" href="${EXEC_JOHILL}?m=${PROY}&p=${p.code}">Marcar con cuenta johill</a></div>`;
+    s.innerHTML=ban+(p?`<div class="kicker">Pieza · paso ${p.step} del armado</div><h2>${p.code} · ${p.name}</h2>
+      <table><tr><td>Descripción</td><td>${p.desc}</td></tr><tr><td>Medida final</td><td>${p.med} mm</td></tr>
+      <tr><td>Medida de corte</td><td>${p.corte} mm</td></tr>
+      <tr><td>Material</td><td>${p.mat} · veta al largo</td></tr>
+      <tr><td>Cantos</td><td>${p.cantos}</td></tr><tr><td>Barrenos</td><td>${p.barr}</td></tr>
+      <tr><td>Se une con</td><td>${p.une.length?p.une.map(c=>`<span class="tag" data-code="${c}">${c}</span>`).join(''):'Va suelta'}</td></tr></table>
+      <button class="btn" data-step="${p.step}">Ver su paso de armado</button>`:`<h2>Piezas del mueble</h2><p>Toca una pieza para ver su ficha. Cada QR de etiqueta abre aquí la pieza correspondiente.</p>`)+lista();
+  }
+}
+document.getElementById('side').addEventListener('click',e=>{
+  const c=e.target.closest('[data-code]');if(c){location.hash=c.dataset.code;return;}
+  const b=e.target.closest('[data-step]');if(b){step=+b.dataset.step;setTab('armado',true);}
+});
+
+function setTab(t,anim){
+  tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  const lab=t==='etiquetas';
+  document.getElementById('labels').style.display=lab?'block':'none';
+  document.getElementById('stage').style.display=lab?'none':'block';
+  document.getElementById('side').style.display=lab?'none':'block';
+  document.getElementById('hud').style.display=t==='armado'?'flex':'none';
+  if(lab)buildLabels();else{renderSide();layout(anim);resize();}
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{stopPlay();if(b.dataset.tab==='piezas'){sel=null;}location.hash=b.dataset.tab;});
+
+function go(n){step=Math.max(0,Math.min(STEPS.length-1,n));renderSide();layout(true);}
+function stopPlay(){if(playing){clearInterval(playing);playing=null;document.getElementById('bPlay').textContent='▶ Reproducir';}}
+document.getElementById('bPrev').onclick=()=>{stopPlay();go(step-1)};
+document.getElementById('bNext').onclick=()=>{stopPlay();go(step+1)};
+document.getElementById('bPlay').onclick=()=>{
+  if(playing){stopPlay();return;}
+  if(step===STEPS.length-1)go(0);
+  document.getElementById('bPlay').textContent='❚❚ Pausa';
+  playing=setInterval(()=>{if(step>=STEPS.length-1)stopPlay();else go(step+1);},2800);
+};
+document.getElementById('mSala').onclick=()=>{drawMode=false;layout(false)};
+document.getElementById('mDib').onclick=()=>{drawMode=true;layout(false)};
+addEventListener('keydown',e=>{if(tab!=='armado')return;if(e.key==='ArrowRight'){stopPlay();go(step+1)}if(e.key==='ArrowLeft'){stopPlay();go(step-1)}});
+
+function marcar(code){
+  if(CHK[code])return;
+  CHK[code]={st:'espera'};
+  const cb='__chk'+Date.now();let hecho=false;
+  const fin=(st,r)=>{if(hecho)return;hecho=true;CHK[code]={st,r};delete window[cb];if(tab==='piezas'&&sel===code)renderSide();};
+  window[cb]=r=>fin(r&&r.ok?'ok':'no',r||{});
+  const sc=document.createElement('script');
+  sc.src=EXEC_ANY+'?m='+encodeURIComponent(PROY)+'&p='+encodeURIComponent(code)+'&v='+encodeURIComponent(location.origin+location.pathname)+'&callback='+cb;
+  sc.onerror=()=>fin('err');setTimeout(()=>fin('err'),15000);
+  document.head.appendChild(sc);
+}
+function route(){
+  let h=decodeURIComponent(location.hash.slice(1));
+  if(/^c-/i.test(h)){h=h.slice(2);const q=P.find(x=>x.code.toLowerCase()===h.toLowerCase());
+    if(q){marcar(q.code);history.replaceState(null,'',location.pathname+location.search+'#'+q.code);}}
+  const p=P.find(x=>x.code.toLowerCase()===h.toLowerCase()||String(x.id)===h);
+  if(p){sel=p.code;setTab('piezas');frame(p);}
+  else if(h==='piezas'){setTab('piezas');}
+  else if(h==='etiquetas'){setTab('etiquetas');}
+  else setTab('armado',false);
+}
+function frame(p){ctl.target.set(p.pos[0]*0.7,Math.max(150,p.pos[1]),p.pos[2]*0.5);}
+addEventListener('hashchange',route);
+
+function getBase(){
+  let v='';try{v=localStorage.getItem('garrafones_base')||''}catch(e){}
+  if(!v)v=PUBLIC_URL.startsWith('http')?PUBLIC_URL:location.href.split('#')[0];
+  return v.split('#')[0];
+}
+function buildLabels(){
+  const inp=document.getElementById('baseUrl');if(!inp.value)inp.value=getBase();
+  const base=inp.value.trim().split('#')[0];
+  const qa=qrcode(0,'M');qa.addData(base+'#armado');qa.make();
+  const full=`<div class="lab" style="border-style:solid;border-color:#015089">${qa.createSvgTag({cellSize:3,margin:1,scalable:true})}<div><div class="c">ARMADO</div><div class="n">Mueble para garrafones completo</div><div class="m">Armado paso a paso · ${P.length} piezas</div></div></div>`;
+  document.getElementById('sheet').innerHTML=full+P.map(p=>{
+    const q=qrcode(0,'M');q.addData(base+'#c-'+p.code);q.make();
+    return `<div class="lab">${q.createSvgTag({cellSize:3,margin:1,scalable:true})}<div><div class="c">${p.code}</div><div class="n">${p.name}</div><div class="m">${p.med} mm · Mueble para garrafones</div></div></div>`;
+  }).join('');
+  document.getElementById('msg').textContent='Cada QR abre y marca: '+base+'#c-CÓDIGO';
+}
+document.getElementById('bApply').onclick=()=>{try{localStorage.setItem('garrafones_base',document.getElementById('baseUrl').value.trim())}catch(e){}buildLabels();};
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+addEventListener('resize',resize);
+(function loop(){
+  requestAnimationFrame(loop);
+  for(let i=anim.length-1;i>=0;i--){const a=anim[i];let t=Math.min(1,(performance.now()-a.t0)/900);const k=ease(t);
+    a.m.position.set(lerp(a.s[0],a.t[0],k),lerp(a.s[1],a.t[1],k),lerp(a.s[2],a.t[2],k));if(t>=1)anim.splice(i,1);}
+  ctl.update();renderer.render(scene,cam);
+})();
+resize();route();
+</script>
+</body>
+</html>

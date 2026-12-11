@@ -1,0 +1,161 @@
+{
+"proyecto": "MUEBLEGARRAFONES",
+"mueble": "Mueble para garrafones",
+"visor": "https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/",
+"filas": [
+[
+"MUEBLEGARRAFONES",
+"LAT0101A",
+"Mueble garrafones · Costado izquierdo",
+"14-1",
+"938 x 424",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/"
+],
+[
+"MUEBLEGARRAFONES",
+"LAT0102A",
+"Mueble garrafones · Costado derecho",
+"14-2",
+"938 x 424",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/"
+],
+[
+"MUEBLEGARRAFONES",
+"PIS0103A",
+"Mueble garrafones · Piso",
+"14-3",
+"952.7 x 424",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/"
+],
+[
+"MUEBLEGARRAFONES",
+"TEC0104A",
+"Mueble garrafones · Techo",
+"14-4",
+"952.7 x 424",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/"
+],
+[
+"MUEBLEGARRAFONES",
+"ENT0105A",
+"Mueble garrafones · Entrepaño fijo",
+"14-5",
+"952.7 x 424",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/"
+],
+[
+"MUEBLEGARRAFONES",
+"DIV0106A",
+"Mueble garrafones · División inferior izquierda",
+"14-6",
+"498 x 424",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/"
+],
+[
+"MUEBLEGARRAFONES",
+"DIV0107A",
+"Mueble garrafones · División inferior derecha",
+"14-7",
+"498 x 424",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/"
+],
+[
+"MUEBLEGARRAFONES",
+"DIV0108A",
+"Mueble garrafones · División superior",
+"14-8",
+"383.55 x 424",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/"
+],
+[
+"MUEBLEGARRAFONES",
+"PUE0109A",
+"Mueble garrafones · Puerta inferior 1",
+"14-9",
+"523 x 325",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/"
+],
+[
+"MUEBLEGARRAFONES",
+"PUE0110A",
+"Mueble garrafones · Puerta inferior 2",
+"14-10",
+"523 x 325",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/"
+],
+[
+"MUEBLEGARRAFONES",
+"PUE0111A",
+"Mueble garrafones · Puerta inferior 3",
+"14-11",
+"523 x 325",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/"
+],
+[
+"MUEBLEGARRAFONES",
+"PUE0112A",
+"Mueble garrafones · Puerta superior 4",
+"14-12",
+"406 x 490",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/"
+],
+[
+"MUEBLEGARRAFONES",
+"PUE0113A",
+"Mueble garrafones · Puerta superior 5",
+"14-13",
+"406 x 490",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/"
+],
+[
+"MUEBLEGARRAFONES",
+"FON0114A",
+"Mueble garrafones · Fondo",
+"14-14",
+"991 x 940",
+"",
+"",
+0,
+"https://alanalcantara847-johill.github.io/muebles-/mueble-garrafones/"
+]
+]
+}
