@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Librero de pared y columna · Armado 3D y piezas</title>
+<style>
+:root{--bg:#f6f3ee;--ink:#22201c;--mut:#6d665c;--acc:#015089;--card:#fff;--line:#e3ddd3}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+#app{display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:650}
+header .sub{font-size:12px;color:var(--mut)}
+nav{margin-left:auto;display:flex;gap:4px}
+nav button,.btn{border:1px solid var(--line);background:var(--card);padding:7px 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+main{flex:1;display:flex;min-height:0}
+#side{width:370px;max-width:100%;overflow:auto;padding:14px;border-right:1px solid var(--line);background:var(--card)}
+#stage{flex:1;position:relative;min-height:300px}
+#stage canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#prog{flex:1;min-width:120px;height:6px;background:#0001;border-radius:4px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+#modes{position:absolute;top:12px;right:12px;display:flex;gap:4px}
+.kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:700}
+h2{font-size:19px;margin:4px 0 8px}
+p{line-height:1.45;font-size:14px;margin:6px 0}
+.tag{display:inline-block;background:#f1ebe2;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600;margin:2px 3px 2px 0;cursor:pointer}
+.tag.hw{background:#e6eef5}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+td{padding:5px 2px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--mut);width:38%}
+.list .it{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin:5px 0;cursor:pointer;font-size:13px}
+.list .it:hover,.list .it.on{border-color:var(--acc);background:#f0f6fb}
+.list .it b{font-size:13px}
+.grp{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 0 2px;font-weight:700}
+#labels{display:none;flex:1;overflow:auto;padding:16px;background:#fff}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.lab{border:1px dashed #bbb;border-radius:6px;padding:10px;display:flex;gap:10px;align-items:center}
+.lab svg{width:96px;height:96px;flex:none}
+.lab .c{font-weight:800;font-size:15px}
+.lab .n{font-size:12px}
+.lab .m{font-size:11px;color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.row input{flex:1;min-width:240px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px}
+#msg{font-size:12px;color:var(--mut)}
+.chk{border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.45}
+.chk.ok{background:#d6f0dc;color:#1e7e34;border:1px solid #9fd7ad}
+.chk.no{background:#fbe1de;color:#a93226;border:1px solid #f0aaa2}
+.chk.w{background:#fff4e5;color:#7a4b00;border:1px solid #f5c98b}
+@media (max-width:760px){
+  main{flex-direction:column-reverse}
+  #side{width:100%;max-height:46%;border-right:0;border-top:1px solid var(--line)}
+  nav{margin-left:0;width:100%}
+  nav button{flex:1}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div><h1>Librero de pared (4 módulos) + columna de cajones</h1><div class="sub">Librero 3088 × 2185 × 330 · Columna 440 × 2190 × 552 · MDF Roble Santana 15 y Cairo 15 con PVC 1 mm · 37 códigos · 159 piezas · Eje Madera</div></div>
+  <nav>
+    <button data-tab="armado" class="on">Armado</button>
+    <button data-tab="piezas">Piezas</button>
+    <button data-tab="etiquetas">Etiquetas QR</button>
+  </nav>
+</header>
+<main id="main">
+  <aside id="side"></aside>
+  <section id="stage">
+    <div id="modes"><button class="btn" id="mSala">Sala</button><button class="btn" id="mDib">Dibujo</button></div>
+    <div id="hud">
+      <button class="btn" id="bPrev">◀ Anterior</button>
+      <button class="btn pri" id="bPlay">▶ Reproducir</button>
+      <button class="btn" id="bNext">Siguiente ▶</button>
+      <div id="prog"><i></i></div>
+    </div>
+  </section>
+  <section id="labels">
+    <div class="row">
+      <input id="baseUrl" placeholder="Dirección pública de esta página">
+      <button class="btn" id="bApply">Actualizar QR</button>
+    </div>
+    <div id="msg"></div>
+    <div class="sheet" id="sheet"></div>
+  </section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+// ---------- Datos (Librero de pared + columna) ----------
+const PUBLIC_URL = "https://alanalcantara847-johill.github.io/muebles-/librero-jair-roa/";
+const P = [{"code": "FON0101A", "id": 101, "grp": 1, "name": "Fondo de gabinete", "desc": "Fondo gabinete 5.5", "med": "1215 × 772 × 5.5", "size": [772.0, 1215.0, 5.5], "pos": [-1778.0, 1577.5, -312.75], "inst": [[-1778.0, 1577.5, -312.75, 772.0, 1215.0, 5.5], [-1006.0, 1577.5, -312.75, 772.0, 1215.0, 5.5], [-234.0, 1577.5, -312.75, 772.0, 1215.0, 5.5], [538.0, 1577.5, -312.75, 772.0, 1215.0, 5.5]], "qty": 4, "from": [0, 0, -700], "step": 7, "vert": true, "corte": "1215 × 772", "mat": "MDF Roble Santana 5.5 mm", "veta": "veta al largo", "cantos": "Sin cubrecanto", "maq": "Tablero 1-2", "col": "fon"}, {"code": "FON0102A", "id": 102, "grp": 2, "name": "Fondo de la columna", "desc": "Fondo columna CJ 5.5", "med": "2092 × 440 × 5.5", "size": [440.0, 2092.0, 5.5], "pos": [1944.0, 1144.0, -549.75], "inst": [[1944.0, 1144.0, -549.75, 440.0, 2092.0, 5.5]], "qty": 1, "from": [0, 0, -700], "step": 10, "vert": true, "corte": "2092 × 440", "mat": "MDF Roble Santana 5.5 mm", "veta": "veta al largo", "cantos": "Sin cubrecanto", "maq": "Tablero 3", "col": "fon"}, {"code": "LAT0103A", "id": 103, "grp": 2, "name": "Lateral de la columna", "desc": "CJ lateral", "med": "2175 × 547 × 15.15", "size": [15.0, 2175.0, 547.0], "pos": [1731.5, 1087.5, -273.5], "inst": [[1731.5, 1087.5, -273.5, 15.0, 2175.0, 547.0], [2156.5, 1087.5, -273.5, 15.0, 2175.0, 547.0]], "qty": 2, "from": [-600, 350, 300], "step": 8, "vert": true, "corte": "2173 × 545", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 1", "col": "rob"}, {"code": "LAT0104A", "id": 104, "grp": 1, "name": "Lateral de gabinete", "desc": "Gabinete lateral izq/der", "med": "1185 × 310 × 15.15", "size": [15.0, 1185.0, 310.0], "pos": [-2156.5, 1577.5, -155.0], "inst": [[-2156.5, 1577.5, -155.0, 15.0, 1185.0, 310.0], [-1399.5, 1577.5, -155.0, 15.0, 1185.0, 310.0], [-1384.5, 1577.5, -155.0, 15.0, 1185.0, 310.0], [-627.5, 1577.5, -155.0, 15.0, 1185.0, 310.0], [-612.5, 1577.5, -155.0, 15.0, 1185.0, 310.0], [144.5, 1577.5, -155.0, 15.0, 1185.0, 310.0], [159.5, 1577.5, -155.0, 15.0, 1185.0, 310.0], [916.5, 1577.5, -155.0, 15.0, 1185.0, 310.0]], "qty": 8, "from": [-600, 350, 0], "step": 5, "vert": true, "corte": "1183 × 308", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 3-5", "col": "rob"}, {"code": "DIV0105A", "id": 105, "grp": 1, "name": "Divisor vertical G4", "desc": "G4R1 divisor", "med": "997 × 312 × 15.15", "size": [15.0, 997.0, 312.0], "pos": [530.5, 1483.5, -155.0], "inst": [[530.5, 1483.5, -155.0, 15.0, 997.0, 312.0]], "qty": 1, "from": [600, 350, 0], "step": 6, "vert": true, "corte": "995 × 310", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 5", "col": "rob"}, {"code": "TOP0106A", "id": 106, "grp": 2, "name": "Tope de la columna", "desc": "CJ tope", "med": "547 × 440 × 15.15", "size": [440.0, 15.0, 547.0], "pos": [1944.0, 2182.5, -273.5], "inst": [[1944.0, 2182.5, -273.5, 440.0, 15.0, 547.0]], "qty": 1, "from": [0, 350, 300], "step": 8, "vert": false, "corte": "545 × 438", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 5", "col": "rob"}, {"code": "TOP0107A", "id": 107, "grp": 1, "name": "Tope / piso de gabinete", "desc": "Gabinete tope/piso estructura", "med": "772 × 310 × 15.15", "size": [772.0, 15.0, 310.0], "pos": [-1778.0, 977.5, -155.0], "inst": [[-1778.0, 977.5, -155.0, 772.0, 15.0, 310.0], [-1778.0, 2177.5, -155.0, 772.0, 15.0, 310.0], [-1006.0, 977.5, -155.0, 772.0, 15.0, 310.0], [-1006.0, 2177.5, -155.0, 772.0, 15.0, 310.0], [-234.0, 977.5, -155.0, 772.0, 15.0, 310.0], [-234.0, 2177.5, -155.0, 772.0, 15.0, 310.0], [538.0, 977.5, -155.0, 772.0, 15.0, 310.0], [538.0, 2177.5, -155.0, 772.0, 15.0, 310.0]], "qty": 8, "from": [-600, 350, 0], "step": 5, "vert": false, "corte": "770 × 308", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 2-4-5", "col": "rob"}, {"code": "REP0108A", "id": 108, "grp": 1, "name": "Repisa de gabinete", "desc": "Repisa gabinete G1-G4", "med": "312 × 742 × 15.15", "size": [742.0, 15.0, 312.0], "pos": [-1778.0, 1930.5, -155.0], "inst": [[-1778.0, 1930.5, -155.0, 742.0, 15.0, 312.0], [-1778.0, 1597.5, -155.0, 742.0, 15.0, 312.0], [-1778.0, 1295.5, -155.0, 742.0, 15.0, 312.0], [-1006.0, 1987.5, -155.0, 742.0, 15.0, 312.0], [-1006.0, 1700.5, -155.0, 742.0, 15.0, 312.0], [-1006.0, 1453.5, -155.0, 742.0, 15.0, 312.0], [-234.0, 1880.5, -155.0, 742.0, 15.0, 312.0], [-234.0, 1217.5, -155.0, 742.0, 15.0, 312.0], [538.0, 1989.5, -155.0, 742.0, 15.0, 312.0]], "qty": 9, "from": [-600, 350, 0], "step": 6, "vert": false, "corte": "310 × 740", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 2-4", "col": "rob"}, {"code": "PIS0109A", "id": 109, "grp": 2, "name": "Piso de la columna", "desc": "CJ piso", "med": "547 × 410 × 15.15", "size": [410.0, 15.0, 547.0], "pos": [1944.0, 105.5, -273.5], "inst": [[1944.0, 105.5, -273.5, 410.0, 15.0, 547.0]], "qty": 1, "from": [0, 350, 300], "step": 8, "vert": false, "corte": "545 × 408", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 2", "col": "rob"}, {"code": "REP0110A", "id": 110, "grp": 2, "name": "Repisa interna de la columna", "desc": "CJ repisa interna", "med": "410 × 364 × 15.15", "size": [410.0, 15.0, 364.0], "pos": [1944.0, 1262.5, -182.0], "inst": [[1944.0, 1262.5, -182.0, 410.0, 15.0, 364.0], [1944.0, 1567.5, -182.0, 410.0, 15.0, 364.0], [1944.0, 1872.5, -182.0, 410.0, 15.0, 364.0]], "qty": 3, "from": [0, 350, 300], "step": 9, "vert": false, "corte": "408 × 362", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 2-4", "col": "rob"}, {"code": "DIV0111A", "id": 111, "grp": 2, "name": "Divisor horizontal de la columna", "desc": "CJ divisor horizontal", "med": "410 × 364 × 15.15", "size": [410.0, 15.0, 364.0], "pos": [1944.0, 957.5, -182.0], "inst": [[1944.0, 957.5, -182.0, 410.0, 15.0, 364.0]], "qty": 1, "from": [0, 350, 300], "step": 9, "vert": false, "corte": "408 × 362", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 4", "col": "rob"}, {"code": "REP0112A", "id": 112, "grp": 1, "name": "Media repisa G4", "desc": "Media repisa G4R2/G4R3", "med": "312 × 356 × 15.15", "size": [356.0, 15.0, 312.0], "pos": [345.0, 1669.5, -155.0], "inst": [[345.0, 1669.5, -155.0, 356.0, 15.0, 312.0], [345.0, 1397.5, -155.0, 356.0, 15.0, 312.0]], "qty": 2, "from": [600, 350, 0], "step": 6, "vert": false, "corte": "310 × 354", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 4-5", "col": "rob"}, {"code": "DIV0113A", "id": 113, "grp": 1, "name": "Divisor G1 superior", "desc": "G1R3 divisor", "med": "316 × 312 × 15.15", "size": [15.0, 316.0, 312.0], "pos": [-1778.0, 1763.0, -155.0], "inst": [[-1778.0, 1763.0, -155.0, 15.0, 316.0, 312.0]], "qty": 1, "from": [-600, 350, 0], "step": 6, "vert": true, "corte": "314 × 310", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 5", "col": "rob"}, {"code": "DIV0114A", "id": 114, "grp": 1, "name": "Divisor G1 inferior", "desc": "G1R2 divisor", "med": "287 × 312 × 15.15", "size": [15.0, 287.0, 312.0], "pos": [-1778.0, 1446.5, -155.0], "inst": [[-1778.0, 1446.5, -155.0, 15.0, 287.0, 312.0]], "qty": 1, "from": [-600, 350, 0], "step": 6, "vert": true, "corte": "285 × 310", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 5", "col": "rob"}, {"code": "DIV0115A", "id": 115, "grp": 1, "name": "Divisor G3", "desc": "G3R3 divisor", "med": "282 × 312 × 15.15", "size": [15.0, 282.0, 312.0], "pos": [-234.0, 2029.0, -155.0], "inst": [[-234.0, 2029.0, -155.0, 15.0, 282.0, 312.0]], "qty": 1, "from": [600, 350, 0], "step": 6, "vert": true, "corte": "280 × 310", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 4", "col": "rob"}, {"code": "DIV0116A", "id": 116, "grp": 1, "name": "Divisor G2", "desc": "G2R3 divisor", "med": "272 × 312 × 15.15", "size": [15.0, 272.0, 312.0], "pos": [-1006.0, 1844.0, -155.0], "inst": [[-1006.0, 1844.0, -155.0, 15.0, 272.0, 312.0]], "qty": 1, "from": [-600, 350, 0], "step": 6, "vert": true, "corte": "270 × 310", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 2", "col": "rob"}, {"code": "ZOC0117A", "id": 117, "grp": 1, "name": "Zoclo frontal", "desc": "Zoclo", "med": "772 × 100 × 15.15", "size": [772.0, 100.0, 15.0], "pos": [-1778.0, 50.0, -42.5], "inst": [[-1778.0, 50.0, -42.5, 772.0, 100.0, 15.0], [-1006.0, 50.0, -42.5, 772.0, 100.0, 15.0], [-234.0, 50.0, -42.5, 772.0, 100.0, 15.0], [538.0, 50.0, -42.5, 772.0, 100.0, 15.0]], "qty": 4, "from": [-600, 350, 300], "step": 1, "vert": false, "corte": "770 × 98", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 1-3", "col": "rob"}, {"code": "ZOC0118A", "id": 118, "grp": 1, "name": "Larguero de zócalo", "desc": "Zocalo larguero frontal/posterior", "med": "100 × 772 × 15.15", "size": [772.0, 100.0, 15.0], "pos": [-1778.0, 50.0, -57.5], "inst": [[-1778.0, 50.0, -57.5, 772.0, 100.0, 15.0], [-1778.0, 50.0, -292.5, 772.0, 100.0, 15.0], [-1006.0, 50.0, -57.5, 772.0, 100.0, 15.0], [-1006.0, 50.0, -292.5, 772.0, 100.0, 15.0], [-234.0, 50.0, -57.5, 772.0, 100.0, 15.0], [-234.0, 50.0, -292.5, 772.0, 100.0, 15.0], [538.0, 50.0, -57.5, 772.0, 100.0, 15.0], [538.0, 50.0, -292.5, 772.0, 100.0, 15.0]], "qty": 8, "from": [-600, 350, 300], "step": 1, "vert": false, "corte": "98 × 770", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 1-2-4", "col": "rob"}, {"code": "TRA0119A", "id": 119, "grp": 2, "name": "Travesaño delantero cajón 4", "desc": "CJ travesano delantero 4", "med": "175 × 354 × 15.15", "size": [354.0, 175.0, 15.0], "pos": [1944.0, 841.5, -22.5], "inst": [[1944.0, 841.5, -22.5, 354.0, 175.0, 15.0]], "qty": 1, "from": [0, 350, 300], "step": 11, "vert": false, "corte": "173 × 352", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 4", "col": "rob"}, {"code": "ZOC0120A", "id": 120, "grp": 2, "name": "Zócalo de la columna", "desc": "CJ zocalo", "med": "98 × 410 × 15.15", "size": [410.0, 98.0, 15.0], "pos": [1944.0, 49.0, -27.5], "inst": [[1944.0, 49.0, -27.5, 410.0, 98.0, 15.0], [1944.0, 49.0, -527.5, 410.0, 98.0, 15.0]], "qty": 2, "from": [0, 350, 300], "step": 8, "vert": false, "corte": "96 × 408", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 1", "col": "rob"}, {"code": "ZOC0121A", "id": 121, "grp": 1, "name": "Travesaño de zócalo", "desc": "Zocalo travesano/divisor", "med": "100 × 220 × 15.15", "size": [15.0, 100.0, 220.0], "pos": [-2156.5, 50.0, -175.0], "inst": [[-2156.5, 50.0, -175.0, 15.0, 100.0, 220.0], [-1778.0, 50.0, -175.0, 15.0, 100.0, 220.0], [-1399.5, 50.0, -175.0, 15.0, 100.0, 220.0], [-1384.5, 50.0, -175.0, 15.0, 100.0, 220.0], [-1006.0, 50.0, -175.0, 15.0, 100.0, 220.0], [-627.5, 50.0, -175.0, 15.0, 100.0, 220.0], [-612.5, 50.0, -175.0, 15.0, 100.0, 220.0], [-234.0, 50.0, -175.0, 15.0, 100.0, 220.0], [144.5, 50.0, -175.0, 15.0, 100.0, 220.0], [159.5, 50.0, -175.0, 15.0, 100.0, 220.0], [538.0, 50.0, -175.0, 15.0, 100.0, 220.0], [916.5, 50.0, -175.0, 15.0, 100.0, 220.0]], "qty": 12, "from": [-600, 350, -300], "step": 1, "vert": true, "corte": "98 × 218", "mat": "MDF Roble Santana 15 mm", "veta": "veta al largo", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 3-4", "col": "rob"}, {"code": "PUE0122A", "id": 122, "grp": 1, "name": "Puerta de gavetera", "desc": "Gavetera puerta", "med": "716 × 383 × 15.15", "size": [383.0, 716.0, 15.0], "pos": [-1972.5, 460.0, 7.5], "inst": [[-1972.5, 460.0, 7.5, 383.0, 716.0, 15.0], [-1583.5, 460.0, 7.5, 383.0, 716.0, 15.0], [-1200.5, 460.0, 7.5, 383.0, 716.0, 15.0], [-811.5, 460.0, 7.5, 383.0, 716.0, 15.0], [-428.5, 460.0, 7.5, 383.0, 716.0, 15.0], [-39.5, 460.0, 7.5, 383.0, 716.0, 15.0], [343.5, 460.0, 7.5, 383.0, 716.0, 15.0], [732.5, 460.0, 7.5, 383.0, 716.0, 15.0]], "qty": 8, "from": [0, 0, 700], "step": 4, "vert": true, "corte": "714 × 381", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 1", "col": "cai"}, {"code": "LAT0123A", "id": 123, "grp": 1, "name": "Lateral de gavetera", "desc": "Gavetera lateral", "med": "855 × 300 × 15.15", "size": [15.0, 855.0, 300.0], "pos": [-2156.5, 542.5, -150.0], "inst": [[-2156.5, 542.5, -150.0, 15.0, 855.0, 300.0], [-1399.5, 542.5, -150.0, 15.0, 855.0, 300.0], [-1384.5, 542.5, -150.0, 15.0, 855.0, 300.0], [-627.5, 542.5, -150.0, 15.0, 855.0, 300.0], [-612.5, 542.5, -150.0, 15.0, 855.0, 300.0], [144.5, 542.5, -150.0, 15.0, 855.0, 300.0], [159.5, 542.5, -150.0, 15.0, 855.0, 300.0], [916.5, 542.5, -150.0, 15.0, 855.0, 300.0]], "qty": 8, "from": [-600, 350, 300], "step": 2, "vert": true, "corte": "853 × 298", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 1-2-3", "col": "cai"}, {"code": "PIS0124A", "id": 124, "grp": 1, "name": "Piso de gavetera", "desc": "Gavetera piso", "med": "772 × 300 × 15.15", "size": [772.0, 15.0, 300.0], "pos": [-1778.0, 107.5, -150.0], "inst": [[-1778.0, 107.5, -150.0, 772.0, 15.0, 300.0], [-1006.0, 107.5, -150.0, 772.0, 15.0, 300.0], [-234.0, 107.5, -150.0, 772.0, 15.0, 300.0], [538.0, 107.5, -150.0, 772.0, 15.0, 300.0]], "qty": 4, "from": [-600, 350, 300], "step": 2, "vert": false, "corte": "770 × 298", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 3", "col": "cai"}, {"code": "REP0125A", "id": 125, "grp": 1, "name": "Repisa interna de gavetera", "desc": "Gavetera repisa interna", "med": "742 × 265 × 15.15", "size": [742.0, 15.0, 265.0], "pos": [-1778.0, 457.5, -152.5], "inst": [[-1778.0, 457.5, -152.5, 742.0, 15.0, 265.0], [-1006.0, 457.5, -152.5, 742.0, 15.0, 265.0], [-234.0, 457.5, -152.5, 742.0, 15.0, 265.0], [538.0, 457.5, -152.5, 742.0, 15.0, 265.0]], "qty": 4, "from": [-600, 350, 300], "step": 2, "vert": false, "corte": "740 × 263", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 2-3", "col": "cai"}, {"code": "FGV0126A", "id": 126, "grp": 1, "name": "Fondo de gaveta", "desc": "Gavetera fondo gaveta", "med": "686 × 255 × 15.15", "size": [686.0, 15.0, 255.0], "pos": [-1778.0, 822.5, -147.5], "inst": [[-1778.0, 822.5, -147.5, 686.0, 15.0, 255.0], [-1006.0, 822.5, -147.5, 686.0, 15.0, 255.0], [-234.0, 822.5, -147.5, 686.0, 15.0, 255.0], [538.0, 822.5, -147.5, 686.0, 15.0, 255.0]], "qty": 4, "from": [-600, 350, 300], "step": 3, "vert": false, "corte": "684 × 253", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 3", "col": "cai"}, {"code": "FRE0127A", "id": 127, "grp": 1, "name": "Frente de gaveta", "desc": "Gavetera frente gaveta", "med": "768 × 150 × 15.15", "size": [768.0, 150.0, 15.0], "pos": [-1778.0, 897.0, 7.5], "inst": [[-1778.0, 897.0, 7.5, 768.0, 150.0, 15.0], [-1006.0, 897.0, 7.5, 768.0, 150.0, 15.0], [-234.0, 897.0, 7.5, 768.0, 150.0, 15.0], [538.0, 897.0, 7.5, 768.0, 150.0, 15.0]], "qty": 4, "from": [0, 0, 700], "step": 3, "vert": false, "corte": "766 × 148", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 4", "col": "cai"}, {"code": "REF0128A", "id": 128, "grp": 1, "name": "Refuerzo alto de gavetera", "desc": "Gavetera refuerzo alto", "med": "742 × 150 × 15.15", "size": [742.0, 150.0, 15.0], "pos": [-1778.0, 880.0, -292.5], "inst": [[-1778.0, 880.0, -292.5, 742.0, 150.0, 15.0], [-1006.0, 880.0, -292.5, 742.0, 150.0, 15.0], [-234.0, 880.0, -292.5, 742.0, 150.0, 15.0], [538.0, 880.0, -292.5, 742.0, 150.0, 15.0]], "qty": 4, "from": [-600, 350, -300], "step": 2, "vert": false, "corte": "740 × 148", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 4", "col": "cai"}, {"code": "REF0129A", "id": 129, "grp": 1, "name": "Refuerzo bajo de gavetera", "desc": "Gavetera refuerzo bajo", "med": "742 × 150 × 15.15", "size": [742.0, 150.0, 15.0], "pos": [-1778.0, 190.0, -292.5], "inst": [[-1778.0, 190.0, -292.5, 742.0, 150.0, 15.0], [-1006.0, 190.0, -292.5, 742.0, 150.0, 15.0], [-234.0, 190.0, -292.5, 742.0, 150.0, 15.0], [538.0, 190.0, -292.5, 742.0, 150.0, 15.0]], "qty": 4, "from": [-600, 350, -300], "step": 2, "vert": false, "corte": "740 × 148", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 4", "col": "cai"}, {"code": "FGV0130A", "id": 130, "grp": 2, "name": "Fondo de cajón", "desc": "CJ fondo cajon 15", "med": "354 × 289 × 15.15", "size": [354.0, 15.0, 289.0], "pos": [1944.0, 122.5, -174.5], "inst": [[1944.0, 122.5, -174.5, 354.0, 15.0, 289.0], [1944.0, 330.5, -174.5, 354.0, 15.0, 289.0], [1944.0, 538.5, -174.5, 354.0, 15.0, 289.0], [1944.0, 746.5, -174.5, 354.0, 15.0, 289.0]], "qty": 4, "from": [0, 350, 300], "step": 11, "vert": false, "corte": "352 × 287", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 2", "col": "cai"}, {"code": "TRA0131A", "id": 131, "grp": 1, "name": "Travesaño de gaveta", "desc": "Gavetera travesano gaveta", "med": "716 × 120 × 15.15", "size": [716.0, 120.0, 15.0], "pos": [-1778.0, 890.0, -27.5], "inst": [[-1778.0, 890.0, -27.5, 716.0, 120.0, 15.0], [-1778.0, 890.0, -267.5, 716.0, 120.0, 15.0], [-1006.0, 890.0, -27.5, 716.0, 120.0, 15.0], [-1006.0, 890.0, -267.5, 716.0, 120.0, 15.0], [-234.0, 890.0, -27.5, 716.0, 120.0, 15.0], [-234.0, 890.0, -267.5, 716.0, 120.0, 15.0], [538.0, 890.0, -27.5, 716.0, 120.0, 15.0], [538.0, 890.0, -267.5, 716.0, 120.0, 15.0]], "qty": 8, "from": [-600, 350, 300], "step": 3, "vert": false, "corte": "714 × 118", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 4-5", "col": "cai"}, {"code": "FRE0132A", "id": 132, "grp": 2, "name": "Frente de cajón", "desc": "CJ frente cajon", "med": "406 × 205 × 15.15", "size": [406.0, 205.0, 15.0], "pos": [1944.0, 217.5, -7.5], "inst": [[1944.0, 217.5, -7.5, 406.0, 205.0, 15.0], [1944.0, 425.5, -7.5, 406.0, 205.0, 15.0], [1944.0, 633.5, -7.5, 406.0, 205.0, 15.0], [1944.0, 841.5, -7.5, 406.0, 205.0, 15.0]], "qty": 4, "from": [0, 0, 700], "step": 11, "vert": false, "corte": "404 × 203", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 2-3-4", "col": "cai"}, {"code": "AMA0133A", "id": 133, "grp": 1, "name": "Amarre frontal de gavetera", "desc": "Gavetera amarre frente", "med": "742 × 100 × 15.15", "size": [742.0, 15.0, 100.0], "pos": [-1778.0, 962.5, -50.0], "inst": [[-1778.0, 962.5, -50.0, 742.0, 15.0, 100.0], [-1006.0, 962.5, -50.0, 742.0, 15.0, 100.0], [-234.0, 962.5, -50.0, 742.0, 15.0, 100.0], [538.0, 962.5, -50.0, 742.0, 15.0, 100.0]], "qty": 4, "from": [-600, 350, 300], "step": 2, "vert": false, "corte": "740 × 98", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 5", "col": "cai"}, {"code": "AMA0134A", "id": 134, "grp": 1, "name": "Amarre trasero de gavetera", "desc": "Gavetera amarre atras", "med": "742 × 100 × 15.15", "size": [742.0, 15.0, 100.0], "pos": [-1778.0, 962.5, -250.0], "inst": [[-1778.0, 962.5, -250.0, 742.0, 15.0, 100.0], [-1006.0, 962.5, -250.0, 742.0, 15.0, 100.0], [-234.0, 962.5, -250.0, 742.0, 15.0, 100.0], [538.0, 962.5, -250.0, 742.0, 15.0, 100.0]], "qty": 4, "from": [-600, 350, -300], "step": 2, "vert": false, "corte": "740 × 98", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 5", "col": "cai"}, {"code": "TRA0135A", "id": 135, "grp": 2, "name": "Travesaño de cajón", "desc": "CJ travesano", "med": "354 × 175 × 15.15", "size": [354.0, 175.0, 15.0], "pos": [1944.0, 217.5, -22.5], "inst": [[1944.0, 217.5, -22.5, 354.0, 175.0, 15.0], [1944.0, 217.5, -326.5, 354.0, 175.0, 15.0], [1944.0, 425.5, -22.5, 354.0, 175.0, 15.0], [1944.0, 425.5, -326.5, 354.0, 175.0, 15.0], [1944.0, 633.5, -22.5, 354.0, 175.0, 15.0], [1944.0, 633.5, -326.5, 354.0, 175.0, 15.0], [1944.0, 841.5, -326.5, 354.0, 175.0, 15.0]], "qty": 7, "from": [0, 350, 300], "step": 11, "vert": false, "corte": "352 × 173", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 4", "col": "cai"}, {"code": "LCJ0136A", "id": 136, "grp": 2, "name": "Lateral de cajón", "desc": "CJ lateral cajon", "med": "319 × 175 × 15.15", "size": [15.0, 175.0, 319.0], "pos": [1759.5, 217.5, -174.5], "inst": [[1759.5, 217.5, -174.5, 15.0, 175.0, 319.0], [2128.5, 217.5, -174.5, 15.0, 175.0, 319.0], [1759.5, 425.5, -174.5, 15.0, 175.0, 319.0], [2128.5, 425.5, -174.5, 15.0, 175.0, 319.0], [1759.5, 633.5, -174.5, 15.0, 175.0, 319.0], [2128.5, 633.5, -174.5, 15.0, 175.0, 319.0], [1759.5, 841.5, -174.5, 15.0, 175.0, 319.0], [2128.5, 841.5, -174.5, 15.0, 175.0, 319.0]], "qty": 8, "from": [-600, 350, 300], "step": 11, "vert": true, "corte": "317 × 173", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 2-4", "col": "cai"}, {"code": "LGV0137A", "id": 137, "grp": 1, "name": "Lateral de gaveta", "desc": "Gavetera lateral gaveta", "med": "255 × 120 × 15.15", "size": [15.0, 120.0, 255.0], "pos": [-2143.5, 890.0, -147.5], "inst": [[-2143.5, 890.0, -147.5, 15.0, 120.0, 255.0], [-1412.5, 890.0, -147.5, 15.0, 120.0, 255.0], [-1371.5, 890.0, -147.5, 15.0, 120.0, 255.0], [-640.5, 890.0, -147.5, 15.0, 120.0, 255.0], [-599.5, 890.0, -147.5, 15.0, 120.0, 255.0], [131.5, 890.0, -147.5, 15.0, 120.0, 255.0], [172.5, 890.0, -147.5, 15.0, 120.0, 255.0], [903.5, 890.0, -147.5, 15.0, 120.0, 255.0]], "qty": 8, "from": [-600, 350, 300], "step": 3, "vert": true, "corte": "253 × 118", "mat": "MDF Cairo 15 mm", "veta": "sin veta (Cairo)", "cantos": "4 cantos PVC 1 mm", "maq": "Tablero 1-3", "col": "cai"}];
+const D = [];
+const STEPS = [{"t": "Revisa tus piezas", "x": "Son 37 códigos y 159 piezas: 67 de Roble Santana 15, 87 de Cairo 15 y 5 fondos de Roble Santana 5.5. Cada código trae su cantidad en la etiqueta. Herrajes y tornillería por cuenta del armador.", "hl": []}, {"t": "Zócalos del librero", "x": "Arma los 4 zócalos: zoclo frontal, larguero frontal y trasero, y los 3 travesaños de 220 entre ellos (izquierdo, centro y derecho) por módulo.", "hl": ["ZOC0117A", "ZOC0118A", "ZOC0121A"]}, {"t": "Casco de las gaveteras", "x": "Sobre cada zócalo: piso, laterales de 855, refuerzos alto y bajo atrás, repisa interna y los 2 amarres de arriba (frontal y trasero).", "hl": ["PIS0124A", "LAT0123A", "REF0128A", "REF0129A", "AMA0133A", "AMA0134A", "REP0125A"]}, {"t": "Gavetas", "x": "Arma una gaveta por módulo: 2 laterales, 2 travesaños, fondo y frente de 768 × 150.", "hl": ["LGV0137A", "TRA0131A", "FGV0126A", "FRE0127A"]}, {"t": "Puertas de gavetera", "x": "Cuelga 2 puertas de 383 × 716 por módulo (8 en total).", "hl": ["PUE0122A"]}, {"t": "Casco de los gabinetes", "x": "Sobre cada gavetera: piso de estructura, laterales de 1185 y tope (la misma pieza TOP0107A sirve de piso y de tope).", "hl": ["TOP0107A", "LAT0104A"]}, {"t": "Repisas y divisores", "x": "Coloca las repisas de cada gabinete (G1: 3, G2: 3, G3: 2, G4: 1), las 2 medias repisas y los divisores de G1, G2, G3 y G4 según el render del cliente.", "hl": ["REP0108A", "REP0112A", "DIV0105A", "DIV0113A", "DIV0114A", "DIV0115A", "DIV0116A"]}, {"t": "Fondos del librero", "x": "Atornilla por detrás los 4 fondos de 5.5 (1215 × 772), a ras de los cantos. Van sin cubrecanto.", "hl": ["FON0101A"]}, {"t": "Casco de la columna", "x": "Columna de cajones: zócalo frontal y trasero, piso, los 2 laterales de 2175 y el tope.", "hl": ["ZOC0120A", "PIS0109A", "LAT0103A", "TOP0106A"]}, {"t": "Divisor y repisas de la columna", "x": "Divisor horizontal a la altura de los cajones y 3 repisas internas arriba.", "hl": ["DIV0111A", "REP0110A"]}, {"t": "Fondo de la columna", "x": "Atornilla el fondo de 5.5 (2092 × 440) por detrás, sin cubrecanto.", "hl": ["FON0102A"]}, {"t": "Cajones de la columna", "x": "Arma 4 cajones: 2 laterales, travesaño trasero, travesaño delantero (el del cajón 4 es de Roble), fondo de 15 y frente de 406 × 205.", "hl": ["LCJ0136A", "TRA0135A", "TRA0119A", "FGV0130A", "FRE0132A"]}];
+const CHK = {};
+const GRP = {1:"Librero de pared (4 módulos)",2:"Columna de cajones"};
+const PROY = "LIBREROJAIRROA";
+const EXEC_ANY = "https://script.google.com/macros/s/AKfycbwU8S0xRvafqPcW1UURPLtQM8dNLcuXqVSSnIQNq3xFNgz0Nz2H4H2lmZyHz-HAEIJ1/exec";
+const EXEC_JOHILL = "https://script.google.com/a/macros/johill.com.mx/s/AKfycbwU8S0xRvafqPcW1UURPLtQM8dNLcuXqVSSnIQNq3xFNgz0Nz2H4H2lmZyHz-HAEIJ1/exec";
+
+// ---------- Escena ----------
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(36,1,1,20000);
+cam.position.set(2600,2700,6800);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);
+ctl.target.set(0,1050,-200);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=500;ctl.maxDistance=14000;
+scene.add(new THREE.HemisphereLight(0xfff6ea,0x8a7a66,0.78));
+const sun=new THREE.DirectionalLight(0xffffff,0.72);sun.position.set(1400,2600,1900);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-3600,right:3600,top:3600,bottom:-3600,near:10,far:9000});scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),new THREE.MeshStandardMaterial({color:0xe9e2d6,roughness:1}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+
+// roble procedural (veta)
+function woodTex(vertical,base){
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle=base||'#c9a77c';g.fillRect(0,0,256,256);
+  for(let i=0;i<70;i++){
+    const y=Math.random()*256, a=.05+Math.random()*.12;
+    g.strokeStyle=`rgba(${110+Math.random()*30|0},${75+Math.random()*20|0},${40+Math.random()*15|0},${a})`;
+    g.lineWidth=.6+Math.random()*2.2;g.beginPath();g.moveTo(0,y);
+    for(let x=0;x<=256;x+=32)g.lineTo(x,y+Math.sin(x/40+i)*2.2);g.stroke();
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  if(vertical){t.center.set(.5,.5);t.rotation=Math.PI/2;}
+  return t;
+}
+function flatTex(base){const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,8,8);return new THREE.CanvasTexture(c);}
+const TX={rob:[woodTex(false,'#9c8064'),woodTex(true,'#9c8064')],fon:[woodTex(false,'#86705a'),woodTex(true,'#86705a')],cai:[flatTex('#dedcd6'),flatTex('#dedcd6')]};
+const texOf=p=>TX[p.col][p.vert?1:0];
+const meshes={};
+P.forEach(p=>{meshes[p.code]=[];p.inst.forEach((q,qi)=>{
+  const geo=new THREE.BoxGeometry(q[3],q[4],q[5]);
+  const mat=new THREE.MeshStandardMaterial({map:texOf(p),roughness:.65,transparent:true});
+  const m=new THREE.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;
+  const ed=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x3b2f22,transparent:true,opacity:.5}));
+  m.add(ed);m.userData={p,ed};
+  const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
+  g.fillStyle='rgba(34,32,28,.88)';g.beginPath();g.roundRect?g.roundRect(0,0,256,64,14):g.rect(0,0,256,64);g.fill();
+  g.fillStyle='#fff';g.font='bold 30px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(p.code,128,33);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));
+  sp.scale.set(240,60,1);sp.position.set(0,q[4]/2+40,0);sp.renderOrder=10;sp.visible=false;m.add(sp);m.userData.sp=sp;m.userData.q=q;sp.visible=false;
+  scene.add(m);meshes[p.code].push(m);
+});});
+const dowels=D.map(d=>{
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(4,4,30,12),new THREE.MeshStandardMaterial({color:0xe8cfa0,roughness:.8,transparent:true}));
+  if(d[3]==='x')m.rotation.z=Math.PI/2;else if(d[3]==='z')m.rotation.x=Math.PI/2;
+  m.position.set(d[0],d[1],d[2]);m.userData={step:d[4],a:d[5],b:d[6]};scene.add(m);return m;
+});
+
+// ---------- Estado ----------
+let tab='armado',step=0,sel=null,playing=null,drawMode=false;
+const anim=[];
+function lerp(a,b,t){return a+(b-a)*t}
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+
+function layout(animate){
+  anim.length=0;
+  P.forEach(p=>meshes[p.code].forEach((m,mi)=>{
+    const q=m.userData.q,pos=[q[0],q[1],q[2]];let target,vis=true,op=1;
+    if(tab==='piezas'){target=pos;op=sel&&sel!==p.code?0.12:1;}
+    else if(step===0){target=[pos[0]+p.from[0]*0.9,pos[1]+p.from[1]*0.6,pos[2]+p.from[2]*0.9];}
+    else{vis=p.step<=step;target=pos;}
+    m.visible=vis;
+    const hl=(tab==='armado'&&STEPS[step].hl.includes(p.code))||(tab==='piezas'&&sel===p.code);
+    m.material.opacity=op;m.material.depthWrite=op===1;m.userData.ed.material.opacity=op===1?.5:.12;
+    m.material.emissive=new THREE.Color(hl?0x015089:0x000000);m.material.emissiveIntensity=hl?.3:0;
+    m.userData.sp.visible=(tab==='piezas'&&sel===p.code&&mi===0);
+    if(drawMode){m.material.map=null;m.material.color.set(hl?0xcfe3f2:0xffffff);}
+    else{m.material.map=texOf(p);m.material.color.set(0xffffff);}
+    m.material.needsUpdate=true;
+    if(animate&&tab==='armado'&&p.step===step&&step>0){
+      const s=[pos[0]+p.from[0],pos[1]+p.from[1],pos[2]+p.from[2]];m.position.set(...s);anim.push({m,s,t:target,t0:performance.now()});
+    }else m.position.set(...target);
+  }));
+  dowels.forEach(d=>{
+    if(tab==='piezas'){d.visible=!sel||d.userData.a===sel||d.userData.b===sel;}
+    else d.visible=step>0&&d.userData.step<=step;
+    d.material.color.set(drawMode?0x999999:0xe8cfa0);
+  });
+  scene.background=new THREE.Color(drawMode?0xffffff:0xf2ece3);floor.visible=!drawMode;
+  document.querySelector('#prog i').style.width=(step/(STEPS.length-1)*100)+'%';
+}
+
+function lista(){
+  let h='',g=0;
+  [...P].sort((a,b)=>a.grp-b.grp||a.id-b.id).forEach(x=>{if(x.grp!==g){g=x.grp;h+=`<div class="grp">${GRP[g]}</div>`;}
+    h+=`<div class="it ${x.code===sel?'on':''}" data-code="${x.code}"><span><b>${x.code}</b> · ${x.name}</span><span>× ${x.qty}</span></div>`;});
+  return `<div class="list">${h}</div>`;
+}
+function renderSide(){
+  const s=document.getElementById('side');
+  if(tab==='armado'){
+    const st=STEPS[step];const nd=D.filter(d=>d[4]===step).length;
+    s.innerHTML=`<div class="kicker">Paso ${step} de ${STEPS.length-1}</div><h2>${st.t}</h2><p>${st.x}</p>
+      ${st.hl.map(c=>`<span class="tag" data-code="${c}">${c}</span>`).join('')}
+      ${step===0?lista():''}`;
+  }else if(tab==='piezas'){
+    const p=P.find(x=>x.code===sel);
+    const ck=p&&CHK[p.code];
+    const ban=!ck?'':ck.st==='espera'?`<div class="chk w">Marcando pieza en la hoja de control…</div>`
+      :ck.st==='ok'?`<div class="chk ok"><b>✔ ${ck.r.detalle}</b><br>${ck.r.avance}</div>`
+      :ck.st==='no'?`<div class="chk no"><b>✘ ${ck.r.titulo}</b><br>${ck.r.detalle}</div>`
+      :`<div class="chk w">No se pudo marcar desde aquí.<br><a class="btn pri" style="display:inline-block;margin-top:8px;text-decoration:none" href="${EXEC_JOHILL}?m=${PROY}&p=${p.code}">Marcar con cuenta johill</a></div>`;
+    s.innerHTML=ban+(p?`<div class="kicker">Pieza · paso ${p.step} del armado</div><h2>${p.code} · ${p.name}</h2>
+      <table><tr><td>Descripción</td><td>${p.desc}</td></tr><tr><td>Medida final</td><td>${p.med} mm</td></tr>
+      <tr><td>Medida de corte</td><td>${p.corte} mm</td></tr>
+      <tr><td>Cantidad</td><td>${p.qty} pieza${p.qty>1?'s':''}</td></tr>
+      <tr><td>Material</td><td>${p.mat} · ${p.veta}</td></tr>
+      <tr><td>Cantos</td><td>${p.cantos}</td></tr><tr><td>Dimensionadora</td><td>${p.maq}</td></tr>
+      <tr><td>Mueble</td><td>${GRP[p.grp]}</td></tr></table>
+      <button class="btn" data-step="${p.step}">Ver su paso de armado</button>`:`<h2>Piezas del mueble</h2><p>Toca una pieza para ver su ficha. Cada QR de etiqueta abre aquí la pieza correspondiente.</p>`)+lista();
+  }
+}
+document.getElementById('side').addEventListener('click',e=>{
+  const c=e.target.closest('[data-code]');if(c){location.hash=c.dataset.code;return;}
+  const b=e.target.closest('[data-step]');if(b){step=+b.dataset.step;setTab('armado',true);}
+});
+
+function setTab(t,anim){
+  tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  const lab=t==='etiquetas';
+  document.getElementById('labels').style.display=lab?'block':'none';
+  document.getElementById('stage').style.display=lab?'none':'block';
+  document.getElementById('side').style.display=lab?'none':'block';
+  document.getElementById('hud').style.display=t==='armado'?'flex':'none';
+  if(lab)buildLabels();else{renderSide();layout(anim);resize();}
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{stopPlay();if(b.dataset.tab==='piezas'){sel=null;}location.hash=b.dataset.tab;});
+
+function go(n){step=Math.max(0,Math.min(STEPS.length-1,n));renderSide();layout(true);}
+function stopPlay(){if(playing){clearInterval(playing);playing=null;document.getElementById('bPlay').textContent='▶ Reproducir';}}
+document.getElementById('bPrev').onclick=()=>{stopPlay();go(step-1)};
+document.getElementById('bNext').onclick=()=>{stopPlay();go(step+1)};
+document.getElementById('bPlay').onclick=()=>{
+  if(playing){stopPlay();return;}
+  if(step===STEPS.length-1)go(0);
+  document.getElementById('bPlay').textContent='❚❚ Pausa';
+  playing=setInterval(()=>{if(step>=STEPS.length-1)stopPlay();else go(step+1);},2800);
+};
+document.getElementById('mSala').onclick=()=>{drawMode=false;layout(false)};
+document.getElementById('mDib').onclick=()=>{drawMode=true;layout(false)};
+addEventListener('keydown',e=>{if(tab!=='armado')return;if(e.key==='ArrowRight'){stopPlay();go(step+1)}if(e.key==='ArrowLeft'){stopPlay();go(step-1)}});
+
+function marcar(code){
+  if(CHK[code])return;
+  CHK[code]={st:'espera'};
+  const cb='__chk'+Date.now();let hecho=false;
+  const fin=(st,r)=>{if(hecho)return;hecho=true;CHK[code]={st,r};delete window[cb];if(tab==='piezas'&&sel===code)renderSide();};
+  window[cb]=r=>fin(r&&r.ok?'ok':'no',r||{});
+  const sc=document.createElement('script');
+  sc.src=EXEC_ANY+'?m='+encodeURIComponent(PROY)+'&p='+encodeURIComponent(code)+'&v='+encodeURIComponent(location.origin+location.pathname)+'&callback='+cb;
+  sc.onerror=()=>fin('err');setTimeout(()=>fin('err'),15000);
+  document.head.appendChild(sc);
+}
+function route(){
+  let h=decodeURIComponent(location.hash.slice(1));
+  if(/^c-/i.test(h)){h=h.slice(2);const q=P.find(x=>x.code.toLowerCase()===h.toLowerCase());
+    if(q){marcar(q.code);history.replaceState(null,'',location.pathname+location.search+'#'+q.code);}}
+  const p=P.find(x=>x.code.toLowerCase()===h.toLowerCase()||String(x.id)===h);
+  if(p){sel=p.code;setTab('piezas');frame(p);}
+  else if(h==='piezas'){setTab('piezas');}
+  else if(h==='etiquetas'){setTab('etiquetas');}
+  else setTab('armado',false);
+}
+function frame(p){ctl.target.set(p.pos[0],Math.max(150,p.pos[1]),p.pos[2]*0.5);}
+addEventListener('hashchange',route);
+
+function getBase(){
+  let v='';try{v=localStorage.getItem('jairroa_base')||''}catch(e){}
+  if(!v)v=PUBLIC_URL.startsWith('http')?PUBLIC_URL:location.href.split('#')[0];
+  return v.split('#')[0];
+}
+function buildLabels(){
+  const inp=document.getElementById('baseUrl');if(!inp.value)inp.value=getBase();
+  const base=inp.value.trim().split('#')[0];
+  const qa=qrcode(0,'M');qa.addData(base+'#armado');qa.make();
+  const full=`<div class="lab" style="border-style:solid;border-color:#015089">${qa.createSvgTag({cellSize:3,margin:1,scalable:true})}<div><div class="c">ARMADO</div><div class="n">Librero de pared + columna</div><div class="m">Armado paso a paso · ${P.length} piezas</div></div></div>`;
+  document.getElementById('sheet').innerHTML=full+P.map(p=>{
+    const q=qrcode(0,'M');q.addData(base+'#c-'+p.code);q.make();
+    return `<div class="lab">${q.createSvgTag({cellSize:3,margin:1,scalable:true})}<div><div class="c">${p.code}</div><div class="n">${p.name}</div><div class="m">${p.med} mm · × ${p.qty}</div></div></div>`;
+  }).join('');
+  document.getElementById('msg').textContent='Cada QR abre y marca: '+base+'#c-CÓDIGO';
+}
+document.getElementById('bApply').onclick=()=>{try{localStorage.setItem('jairroa_base',document.getElementById('baseUrl').value.trim())}catch(e){}buildLabels();};
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+addEventListener('resize',resize);
+(function loop(){
+  requestAnimationFrame(loop);
+  for(let i=anim.length-1;i>=0;i--){const a=anim[i];let t=Math.min(1,(performance.now()-a.t0)/900);const k=ease(t);
+    a.m.position.set(lerp(a.s[0],a.t[0],k),lerp(a.s[1],a.t[1],k),lerp(a.s[2],a.t[2],k));if(t>=1)anim.splice(i,1);}
+  ctl.update();renderer.render(scene,cam);
+})();
+resize();route();
+</script>
+</body>
+</html>
